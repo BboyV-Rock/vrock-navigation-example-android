@@ -3,6 +3,7 @@ package com.vrock.navigationexample
 import android.app.Application
 import com.vrock.navigation.core.LocationProvider
 import com.vrock.navigation.license.ServerNavigationLicense
+import com.vrock.navigation.routing.OsrmRouteOptions
 import com.vrock.navigation.routing.OsrmRoutingProvider
 import com.vrock.navigation.routing.google.GoogleRouteOptions
 import com.vrock.navigation.routing.google.GoogleRoutingProvider
@@ -18,16 +19,22 @@ class ExampleApplication : Application(), NavigationEngineProvider {
         ServerNavigationLicense(applicationContext, activationKey = BuildConfig.VROCK_ACTIVATION_KEY)
     }
 
-    private val osrmRouting by lazy {
-        val client = OkHttpClient.Builder()
-            .addInterceptor { chain ->
-                val request = chain.request().newBuilder()
-                    .header("User-Agent", "VRockNavigationExample/1.0")
-                    .build()
-                chain.proceed(request)
-            }
-            .build()
-        OsrmRoutingProvider("https://routing.openstreetmap.de/routed-car/", client)
+    private val osrmClient = OkHttpClient.Builder()
+        .addInterceptor { chain ->
+            val request = chain.request().newBuilder()
+                .header("User-Agent", "VRockNavigationExample/1.0")
+                .build()
+            chain.proceed(request)
+        }
+        .build()
+
+    private fun osrmRouting(): OsrmRoutingProvider {
+        val settings = OsrmDemoSettings.load(this)
+        return OsrmRoutingProvider(
+            baseUrl = settings.endpoint,
+            client = osrmClient,
+            defaultOptions = OsrmRouteOptions(customQuery = settings.customQuery),
+        )
     }
 
     private val googleRouting by lazy { GoogleRoutingProvider(BuildConfig.GOOGLE_API_KEY) }
@@ -37,7 +44,7 @@ class ExampleApplication : Application(), NavigationEngineProvider {
         locationProvider: LocationProvider,
     ): VRockNavigation<*> = when (config.provider) {
         NavigationProvider.OSRM -> VRockNavigation(
-            routingProvider = osrmRouting,
+            routingProvider = osrmRouting(),
             locationProvider = locationProvider,
             navigationAccess = license,
         )
@@ -54,7 +61,7 @@ class ExampleApplication : Application(), NavigationEngineProvider {
         locationProvider: LocationProvider,
     ): NavigationEngine = when (config.provider) {
         NavigationProvider.OSRM -> NavigationEngine.create(
-            routingProvider = osrmRouting,
+            routingProvider = osrmRouting(),
             locationProvider = locationProvider,
             navigationAccess = license,
             mapFactory = config.tripMapFactory(),

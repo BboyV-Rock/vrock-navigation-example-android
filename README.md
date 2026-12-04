@@ -1,6 +1,6 @@
 # VRock Navigation Example
 
-A standalone Android app that consumes VRock Navigation SDK 0.1.6 as Maven packages. It uses a Compose launcher and four SDK navigation integrations for the same demo route.
+A standalone Android app that consumes VRock Navigation SDK 0.1.8 as Maven packages. It uses a Compose launcher and four SDK navigation integrations for the same demo route.
 
 ## Quick start
 
@@ -52,7 +52,49 @@ Use **Build route** to preview the route. Select **GPS** to follow the device po
 
 The example runs in OSRM mode by default. To try Google, copy [app/secrets.properties.example](app/secrets.properties.example) to `app/secrets.properties`, set `GOOGLE_API_KEY`, and rebuild. Git ignores the local file. Google start buttons stay disabled until a key is configured. Enable Maps SDK for Android and Routes API for the key. The Android app ID is `com.vrock.navigationexample`.
 
-## Try the changes in SDK 0.1.5
+## Try your own OSRM server
+
+Select **OSRM → OSRM settings** in the route planner. Enter your server URL and optional URL-encoded
+`name=value` pairs separated by `&`, with no leading `?`. For example,
+`fleet_profile=eco&priority=low`. Tap **Apply**, then build the route or start navigation.
+The example saves these settings on the device. To return to the public demo, set the URL to
+`https://routing.openstreetmap.de/routed-car/` and clear the custom query.
+
+The example passes these parameters to the SDK through `OsrmRouteOptions.customQuery`.
+They apply to the planner and all four OSRM trip screens. To use the same API in your app:
+
+```kotlin
+val provider = OsrmRoutingProvider(baseUrl = "https://osrm.example.com/routed-car/")
+val route = provider.calculateRoute(
+    request,
+    OsrmRouteOptions(
+        extraQuery = mapOf(OsrmQueryKey.EXCLUDE to "toll"),
+        customQuery = mapOf("fleet_profile" to "eco"),
+    ),
+)
+```
+
+For duplicate names, the typed options take precedence over `extraQuery`, and `extraQuery` takes
+precedence over `customQuery`. The SDK sends each name once and keeps the response geometry in GeoJSON.
+
+### Authenticate or decode a custom response
+
+The settings screen configures the URL and query parameters. For an authenticated endpoint,
+pass a `headersProvider` when you construct `OsrmRoutingProvider` in your app. For a different
+response schema, pass an `OsrmResponseDecoder` that maps the successful response to `NavigationRoute`:
+
+```kotlin
+val provider = OsrmRoutingProvider(
+    baseUrl = "https://osrm.example.com/routed-car/",
+    responseDecoder = OsrmResponseDecoder { body, options ->
+        decodeFleetRoute(body, options) // Your response mapper.
+    },
+)
+```
+
+Omit the decoder to use the standard OSRM response format, as this example does by default.
+
+## Try map and trip controls
 
 1. Open **Map and trip controls**, select **Dark**, then save. The planner map changes theme. Start any of the four trip screens to see the themed navigation UI. Choose **Auto** to try a schedule using the device clock. The default dark hours are 19:00–07:00.
 2. Open **Navigation colors** to set an optional screen background. Select **Theme default** in the color picker to restore the SDK default. Night mode changes the default map controls, and an explicitly customized button palette takes precedence.
@@ -93,7 +135,7 @@ dependencies {
 
 [ExampleApplication.kt](app/src/main/java/com/vrock/navigationexample/ExampleApplication.kt) implements `NavigationEngineProvider` for the SDK's Activity and Fragment. Register it as `android:name=".ExampleApplication"` and declare `android.permission.INTERNET` in the [manifest](app/src/main/AndroidManifest.xml).
 
-The following method belongs inside `ExampleApplication`. The application defines `osrmRouting` with `OsrmRoutingProvider`, `googleRouting` with `GoogleRoutingProvider(BuildConfig.GOOGLE_API_KEY)`, and `license` with `ServerNavigationLicense(applicationContext, activationKey = BuildConfig.VROCK_ACTIVATION_KEY)`. For Google, Gradle reads the key from the properties file described above and passes it to both `BuildConfig` for Routes and the manifest's `com.google.android.geo.API_KEY` entry for Maps.
+The following method belongs inside `ExampleApplication`. The application uses `osrmRouting()` to create an `OsrmRoutingProvider` with the saved endpoint and query parameters. It defines `googleRouting` with `GoogleRoutingProvider(BuildConfig.GOOGLE_API_KEY)`, and `license` with `ServerNavigationLicense(applicationContext, activationKey = BuildConfig.VROCK_ACTIVATION_KEY)`. For Google, Gradle reads the key from the properties file described above and passes it to both `BuildConfig` for Routes and the manifest's `com.google.android.geo.API_KEY` entry for Maps.
 
 ```kotlin
 private fun googleOptions(config: NavigationLaunchConfig) = GoogleRouteOptions(
@@ -106,7 +148,7 @@ override fun createNavigationEngine(
     locationProvider: LocationProvider,
 ): NavigationEngine = when (config.provider) {
     NavigationProvider.OSRM -> NavigationEngine.create(
-        routingProvider = osrmRouting,
+        routingProvider = osrmRouting(),
         locationProvider = locationProvider,
         navigationAccess = license,
         mapFactory = config.tripMapFactory(),

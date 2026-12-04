@@ -4,9 +4,9 @@ coreKtx = "1.19.1"
 lifecycleRuntimeKtx = "2.11.1"
 activityCompose = "1.13.0"
 kotlin = "2.5.0"
-composeBom = "2026.11.01"
+composeBom = "2026.12.00"
 
-vrockSdk = "0.1.6"
+vrockSdk = "0.1.8"
 googleMaps = "20.1.0"
 
 [libraries]

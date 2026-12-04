@@ -171,6 +171,19 @@ class MainActivity : ComponentActivity() {
                             buildingRoute = true
                         },
                         onSettings = { showSettings = true },
+                        osrmSettings = {
+                            OsrmSettingsControl(
+                                current = { OsrmDemoSettings.load(this@MainActivity) },
+                                onSave = { updated ->
+                                    if (updated != OsrmDemoSettings.load(this@MainActivity)) {
+                                        updated.save(this@MainActivity)
+                                        previewRoute = null
+                                        routeError = null
+                                    }
+                                },
+                                enabled = !buildingRoute,
+                            )
+                        },
                         onTripSettings = { showTripSettings = true },
                         onStart = start@{ useTapSimulation ->
                             val tripPoints = routePoints ?: return@start

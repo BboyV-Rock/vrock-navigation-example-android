@@ -69,4 +69,9 @@
     <string name="palette_saturation">Saturation</string>
     <string name="palette_brightness">Brightness</string>
     <string name="palette_apply_color">Apply color</string>
+    <string name="osrm_settings_title">OSRM settings</string>
+    <string name="osrm_settings_endpoint">OSRM server URL</string>
+    <string name="osrm_settings_query">Custom OSRM query (optional)</string>
+    <string name="osrm_settings_query_hint">For example: fleet_profile=eco&amp;priority=low</string>
+    <string name="osrm_settings_apply">Apply</string>
 </resources>

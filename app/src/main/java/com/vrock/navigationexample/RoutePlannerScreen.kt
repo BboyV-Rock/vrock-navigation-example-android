@@ -52,6 +52,7 @@ internal fun RoutePlannerScreen(
     onBuild: () -> Unit,
     onSettings: () -> Unit,
     onTripSettings: () -> Unit,
+    osrmSettings: @Composable () -> Unit = {},
     onStart: (simulateByTap: Boolean) -> Unit,
 ) {
     val missingGoogleKey = config.provider == NavigationProvider.GOOGLE && BuildConfig.GOOGLE_API_KEY.isBlank()
@@ -141,6 +142,7 @@ internal fun RoutePlannerScreen(
                             )
                         }
                     }
+                    if (config.provider == NavigationProvider.OSRM) osrmSettings()
                     Text(stringResource(R.string.trip_screen), style = MaterialTheme.typography.titleSmall)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TripScreen.entries.forEach { option ->
