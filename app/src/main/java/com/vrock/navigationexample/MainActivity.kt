@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.vrock.navigation.core.NavigationCoordinate
+import com.vrock.navigation.core.NavigationMeasurementSystem
 import com.vrock.navigation.core.NavigationRoute
 import com.vrock.navigation.core.RouteRequest
 import com.vrock.navigation.map.MapStylePreset
@@ -34,6 +35,8 @@ import com.vrock.navigationexample.ui.theme.VRockNavigationExampleTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.emptyFlow
 import kotlin.time.Duration.Companion.milliseconds
+
+private const val MEASUREMENT_SYSTEM_KEY = "measurement_system"
 
 internal val demoPoints = NavigationRoutePoints(
     origin = NavigationCoordinate(42.8864, -78.8784),
@@ -62,6 +65,13 @@ class MainActivity : ComponentActivity() {
                 var mapTheme by rememberSaveable { mutableStateOf(MapThemeConfig(preset = MapStylePreset.entries.firstOrNull {
                     it.name == palette.getString("map_preset", palette.getString("google_map_preset", null))
                 } ?: MapStylePreset.STANDARD)) }
+                var measurementSystem by rememberSaveable {
+                    val savedSystem = palette.getString(MEASUREMENT_SYSTEM_KEY, null)
+                    mutableStateOf(
+                        NavigationMeasurementSystem.entries.firstOrNull { it.name == savedSystem }
+                            ?: NavigationMeasurementSystem.METRIC,
+                    )
+                }
                 var appStopsTrip by rememberSaveable { mutableStateOf(false) }
                 var adaptiveZoom by rememberSaveable { mutableStateOf(true) }
                 var showDestination by rememberSaveable { mutableStateOf(true) }
@@ -93,6 +103,7 @@ class MainActivity : ComponentActivity() {
                             colors.copy(route = radar.route, position = radar.position, positionOutline = radar.positionOutline)
                         } else colors,
                         uiConfig = NavigationUiConfig(
+                            measurementSystem = measurementSystem,
                             adaptiveZoomEnabled = adaptiveZoom,
                             showDestinationMarker = showDestination,
                             showRecenterButton = recenterEnabled,
@@ -132,10 +143,19 @@ class MainActivity : ComponentActivity() {
                     showTripSettings -> {
                         BackHandler { showTripSettings = false }
                         TripSettings(
-                            mapTheme, appStopsTrip, recenterEnabled, adaptiveZoom, showDestination,
+                            theme = mapTheme,
+                            appStopsTrip = appStopsTrip,
+                            recenterEnabled = recenterEnabled,
+                            adaptiveZoomEnabled = adaptiveZoom,
+                            showDestinationMarker = showDestination,
+                            measurementSystem = measurementSystem,
                             onCancel = { showTripSettings = false },
-                        ) { theme, stopFromApp, recenter, zoom, destination ->
-                            palette.edit().putString("map_preset", theme.preset.name).apply()
+                        ) { theme, stopFromApp, recenter, zoom, destination, units ->
+                            palette.edit()
+                                .putString("map_preset", theme.preset.name)
+                                .putString(MEASUREMENT_SYSTEM_KEY, units.name)
+                                .apply()
+                            measurementSystem = units
                             adaptiveZoom = zoom
                             showDestination = destination
                             mapTheme = theme

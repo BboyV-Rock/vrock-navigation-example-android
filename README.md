@@ -1,6 +1,6 @@
 # VRock Navigation Example
 
-A standalone Android app that consumes VRock Navigation SDK 0.1.8 as Maven packages. It uses a Compose launcher and four SDK navigation integrations for the same demo route.
+A standalone Android app that consumes VRock Navigation SDK 0.1.9 as Maven packages. It uses a Compose launcher and four SDK navigation integrations for the same demo route.
 
 ## Quick start
 
@@ -49,6 +49,11 @@ Open **Navigation colors** to edit the palette with a visual color picker and sa
 Select **OSRM** (with MapLibre) or **Google** (Google Routes and Google Maps). The planner opens in Buffalo, New York. Tap the map to add points. The first point is the start, the last is the destination, and any points between them become waypoints in order. **Undo** removes the last point, **Clear** removes them all, and **Buffalo demo** loads the original sample points.
 
 Use **Build route** to preview the route. Select **GPS** to follow the device position. Allow precise location, turn on GPS and choose a start near your current position. Select **Tap to drive** to simulate position by tapping along the route. Both modes work with all four trip screens. Routing and map tiles need internet access. The public OSRM endpoint is for evaluation, and the debug app runs without a VRock activation key.
+
+To set the units, open **Map and trip controls → Measurement system**, choose
+**Metric** (m, km, km/h) or **Imperial** (ft, mi, mph), and tap **Save**.
+The app saves the choice across restarts. It applies to the route preview summary,
+maneuver distances, remaining distance, speedometer, and speed limits in all four trip screens.
 
 The example runs in OSRM mode by default. To try Google, copy [app/secrets.properties.example](app/secrets.properties.example) to `app/secrets.properties`, set `GOOGLE_API_KEY`, and rebuild. Git ignores the local file. Google start buttons stay disabled until a key is configured. Enable Maps SDK for Android and Routes API for the key. The Android app ID is `com.vrock.navigationexample`.
 
@@ -195,6 +200,7 @@ val config = NavigationLaunchConfig(
 Create a `NavigationColors` object and a `NavigationUiConfig`. Colors are Android ARGB integers in `0xAARRGGBB` format. `FF` in the first byte means fully opaque. Omitted fields keep the SDK defaults, and each visibility option defaults to `true`.
 
 ```kotlin
+import com.vrock.navigation.core.NavigationMeasurementSystem
 import com.vrock.navigation.ui.NavigationColors
 import com.vrock.navigation.ui.NavigationUiConfig
 import com.vrock.navigation.ui.TripPanelColors
@@ -212,6 +218,7 @@ val appearance = NavigationAppearance(
         ),
     ),
     uiConfig = NavigationUiConfig(
+        measurementSystem = NavigationMeasurementSystem.METRIC,
         showSpeedometer = false,
         showSpeedLimit = false,
         showRemainingTime = true,

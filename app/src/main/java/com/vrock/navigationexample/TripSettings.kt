@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.vrock.navigation.core.NavigationMeasurementSystem
 import com.vrock.navigation.map.MapStylePreset
 import com.vrock.navigation.map.MapThemeConfig
 import com.vrock.navigation.map.MapThemeMode
@@ -37,8 +38,9 @@ internal fun TripSettings(
     recenterEnabled: Boolean,
     adaptiveZoomEnabled: Boolean,
     showDestinationMarker: Boolean,
+    measurementSystem: NavigationMeasurementSystem,
     onCancel: () -> Unit,
-    onSave: (MapThemeConfig, Boolean, Boolean, Boolean, Boolean) -> Unit,
+    onSave: (MapThemeConfig, Boolean, Boolean, Boolean, Boolean, NavigationMeasurementSystem) -> Unit,
 ) {
     var preset by rememberSaveable { mutableStateOf(theme.preset) }
     var mode by rememberSaveable { mutableStateOf(theme.mode) }
@@ -48,6 +50,7 @@ internal fun TripSettings(
     var recenter by rememberSaveable { mutableStateOf(recenterEnabled) }
     var adaptiveZoom by rememberSaveable { mutableStateOf(adaptiveZoomEnabled) }
     var showDestination by rememberSaveable { mutableStateOf(showDestinationMarker) }
+    var units by rememberSaveable { mutableStateOf(measurementSystem) }
     val start = runCatching { LocalTime.parse(darkStartsAt) }.getOrNull()
     val end = runCatching { LocalTime.parse(darkEndsAt) }.getOrNull()
 
@@ -102,6 +105,20 @@ internal fun TripSettings(
                     isError = end == null,
                 )
             }
+            Text(stringResource(R.string.measurement_system), style = MaterialTheme.typography.titleMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NavigationMeasurementSystem.entries.forEach { option ->
+                    val label = when (option) {
+                        NavigationMeasurementSystem.METRIC -> R.string.measurement_system_metric
+                        NavigationMeasurementSystem.IMPERIAL -> R.string.measurement_system_imperial
+                    }
+                    FilterChip(
+                        selected = units == option,
+                        onClick = { units = option },
+                        label = { Text(stringResource(label)) },
+                    )
+                }
+            }
             TripSwitch(R.string.adaptive_zoom, adaptiveZoom) { adaptiveZoom = it }
             TripSwitch(R.string.destination_marker, showDestination) { showDestination = it }
             TripSwitch(R.string.trip_recenter, recenter) { recenter = it }
@@ -113,7 +130,14 @@ internal fun TripSettings(
                     enabled = mode != MapThemeMode.AUTO || (start != null && end != null),
                     onClick = {
                         val schedule = if (start != null && end != null) MapThemeSchedule(start, end) else theme.schedule
-                        onSave(theme.copy(mode = mode, schedule = schedule, preset = preset), stopFromApp, recenter, adaptiveZoom, showDestination)
+                        onSave(
+                            theme.copy(mode = mode, schedule = schedule, preset = preset),
+                            stopFromApp,
+                            recenter,
+                            adaptiveZoom,
+                            showDestination,
+                            units,
+                        )
                     },
                 ) { Text(stringResource(R.string.save_palette)) }
             }

@@ -30,11 +30,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.vrock.navigation.core.NavigationCoordinate
+import com.vrock.navigation.core.NavigationMeasurementSystem
 import com.vrock.navigation.core.NavigationRoute
 import com.vrock.navigation.map.NavigationMap
 import com.vrock.navigation.ui.view.NavigationLaunchConfig
 import com.vrock.navigation.ui.view.NavigationProvider
 import com.vrock.navigationexample.ui.theme.VRockNavigationExampleTheme
+import kotlin.math.ceil
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -114,6 +116,14 @@ internal fun RoutePlannerScreen(
                         }
                     }
                     if (buildingRoute) Text(stringResource(R.string.building_route))
+                    if (!buildingRoute && routeError == null && route != null) {
+                        val units = config.appearance.uiConfig.measurementSystem ?: NavigationMeasurementSystem.METRIC
+                        val label = when (units) {
+                            NavigationMeasurementSystem.METRIC -> R.string.route_summary_metric
+                            NavigationMeasurementSystem.IMPERIAL -> R.string.route_summary_imperial
+                        }
+                        Text(stringResource(label, units.distance(route.distanceMeters), ceil(route.durationSeconds / 60)))
+                    }
                     if (routeError != null) Text(routeError, color = MaterialTheme.colorScheme.error)
                     if (permissionDenied) Text(stringResource(R.string.precise_location_required), color = MaterialTheme.colorScheme.error)
                     FlowRow {

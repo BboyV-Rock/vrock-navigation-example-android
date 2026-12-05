@@ -9,6 +9,8 @@
     <string name="host_fragment">NavigationFragment</string>
     <string name="simulation_hint">Tap along the route to simulate driving.</string>
     <string name="building_route">Building route…</string>
+    <string name="route_summary_metric">%1$.1f km · %2$.0f min</string>
+    <string name="route_summary_imperial">%1$.1f mi · %2$.0f min</string>
     <string name="trip_failed">Could not start the demo trip.</string>
     <string name="retry_trip">Retry</string>
     <string name="back_to_demo">Back to demo</string>
@@ -45,6 +47,9 @@
     <string name="precise_location_required">Allow precise location to start GPS navigation.</string>
     <string name="gps_unavailable">GPS tracking stopped. Check precise location permission and turn on GPS, then retry.</string>
     <string name="trip_settings">Map and trip controls</string>
+    <string name="measurement_system">Measurement system</string>
+    <string name="measurement_system_metric">Metric</string>
+    <string name="measurement_system_imperial">Imperial</string>
     <string name="map_theme">Map theme</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
