@@ -1,6 +1,6 @@
 # VRock Navigation Example
 
-A standalone Android app that consumes VRock Navigation SDK 0.1.9 as Maven packages. It uses a Compose launcher and four SDK navigation integrations for the same demo route.
+A standalone Android app that consumes VRock Navigation SDK 0.2.0 as Maven packages. It uses a Compose launcher and four SDK navigation integrations for the same demo route.
 
 ## Quick start
 
@@ -478,7 +478,7 @@ In **Tap to drive**, speed depends on the distance and time between taps. After 
 `./gradlew :app:assembleRelease` builds an unsigned APK in `app/build/outputs/apk/release/`. The example uses standard R8 optimization. Keep `optimization { enable = true }` without a custom `packageScope`. If an APK built with the old scoped settings crashes at startup with `IllegalAccessError`, rebuild and reinstall it.
 
 1. Choose the signing key you will use for the release APK.
-2. When issuing the VRock activation key, use the application ID `com.vrock.navigationexample` and the SHA-256 fingerprint of the certificate that will sign the installed APK.
+2. When issuing the VRock activation key, use the application ID `com.vrock.navigationexample` and the SHA-256 fingerprint of the certificate that will sign the installed APK. The SDK sends the Android platform code when it activates the app.
 3. Create `app/vrock-license.properties` with the following entry. Git ignores this file.
 
    ```properties

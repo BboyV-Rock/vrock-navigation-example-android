@@ -6,7 +6,7 @@ activityCompose = "1.13.0"
 kotlin = "2.5.0"
 composeBom = "2026.12.00"
 
-vrockSdk = "0.1.9"
+vrockSdk = "0.2.0"
 googleMaps = "20.1.0"
 
 [libraries]
