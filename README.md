@@ -4,7 +4,7 @@ A standalone Android app that consumes VRock Navigation SDK 0.2.0 as Maven packa
 
 ## Quick start
 
-Install Android SDK Platform 37.2 and use JDK 25 for the Gradle daemon. The project includes the Gradle wrapper. Gradle downloads the SDK from the public VRock Maven repository on GitHub Pages. Downloads are anonymous.
+Install Android SDK Platform 37.2 and use JDK 25 for the Gradle daemon. The project includes the Gradle wrapper. Gradle downloads the SDK from the public VRock Maven repository on GitHub Pages at `https://bboyv-rock.github.io/vrock-navigation-android-sdk-distribution/maven/`. Downloads are anonymous.
 
 Clone the example, open it in Android Studio, sync Gradle and run the **debug** variant. To build from the command line:
 

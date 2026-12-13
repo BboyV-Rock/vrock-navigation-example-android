@@ -26,7 +26,7 @@ dependencyResolutionManagement {
             forRepository {
                 maven {
                     url = localSdkRepository?.toURI()
-                        ?: uri("https://bboyv-rock.github.io/vrock-navigation-sdk-distribution/maven/")
+                        ?: uri("https://bboyv-rock.github.io/vrock-navigation-android-sdk-distribution/maven/")
                 }
             }
             filter { includeGroup("com.vrock.navigation") }
