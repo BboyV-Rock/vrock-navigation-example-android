@@ -36,7 +36,7 @@ internal fun GoogleRouteMap(
     points: List<NavigationCoordinate>,
     route: List<NavigationCoordinate>,
     routeColor: Int,
-    initialCenter: NavigationCoordinate,
+    initialCenter: NavigationCoordinate?,
     theme: MapThemeConfig,
     styles: GoogleMapStyles,
     onPointSelected: (NavigationCoordinate) -> Unit,
@@ -94,7 +94,9 @@ internal fun GoogleRouteMap(
         if (lifecycle.currentState != Lifecycle.State.DESTROYED) {
             mapView.getMapAsync { ready ->
                 if (!destroyed) {
-                    ready.moveCamera(CameraUpdateFactory.newLatLngZoom(initialCenter.toLatLng(), 13f))
+                    initialCenter?.let { center ->
+                        ready.moveCamera(CameraUpdateFactory.newLatLngZoom(center.toLatLng(), 13f))
+                    }
                     ready.setOnMapClickListener { pointSelected(NavigationCoordinate(it.latitude, it.longitude)) }
                     map = ready
                 }

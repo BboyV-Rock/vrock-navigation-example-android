@@ -139,6 +139,9 @@ class MainActivity : ComponentActivity() {
                 }
 
                 val simulated = simulateTrip
+                val plannerLocation = rememberPlannerLocation(
+                    enabled = !showTripSettings && !showSettings && simulated == null && points.isEmpty(),
+                )
                 when {
                     showTripSettings -> {
                         BackHandler { showTripSettings = false }
@@ -180,6 +183,7 @@ class MainActivity : ComponentActivity() {
                         config = config,
                         points = points,
                         route = previewRoute,
+                        plannerLocation = plannerLocation,
                         buildingRoute = buildingRoute,
                         routeError = routeError,
                         permissionDenied = permissionDenied,

@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">VRock Navigation Example</string>
     <string name="demo_route">Buffalo, New York</string>
+    <string name="locating_map_center">Finding your location…</string>
     <string name="start_demo">Tap to drive</string>
     <string name="trip_screen">Trip screen</string>
     <string name="host_compose">Compose</string>

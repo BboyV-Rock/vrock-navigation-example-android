@@ -22,6 +22,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -45,6 +46,7 @@ internal fun RoutePlannerScreen(
     config: NavigationLaunchConfig,
     points: List<NavigationCoordinate>,
     route: NavigationRoute?,
+    plannerLocation: PlannerLocation,
     buildingRoute: Boolean,
     routeError: String?,
     permissionDenied: Boolean,
@@ -61,36 +63,57 @@ internal fun RoutePlannerScreen(
     val canStart = points.size >= 2 && !missingGoogleKey && !buildingRoute
     val geometry = route?.geometry.orEmpty()
     val colors = config.appearance.colors
+    val initialCenter = points.firstOrNull() ?: plannerLocation.center
     val selectPoint: (NavigationCoordinate) -> Unit = { point -> onPointsChanged(points + point) }
 
     Scaffold { padding ->
         BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
             val map: @Composable (Modifier) -> Unit = { modifier ->
-                when {
-                    LocalInspectionMode.current || missingGoogleKey -> Surface(
-                        modifier,
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                    ) {
-                        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(24.dp)) {
-                            Text(stringResource(
-                                if (missingGoogleKey) R.string.google_key_required else R.string.demo_route,
-                            ))
+                val inPreview = LocalInspectionMode.current
+                Box(modifier) {
+                    val mapModifier = Modifier.matchParentSize()
+                    when {
+                        inPreview || missingGoogleKey -> Surface(
+                            mapModifier,
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                        ) {
+                            Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(24.dp)) {
+                                Text(stringResource(
+                                    if (missingGoogleKey) R.string.google_key_required else R.string.demo_route,
+                                ))
+                            }
+                        }
+                        // Both renderers read the initial center when their map view is created.
+                        // Recreate it once if the first fix arrives after the planner opens.
+                        else -> key(plannerLocation.center) {
+                            if (config.provider == NavigationProvider.GOOGLE) {
+                                GoogleRouteMap(
+                                    mapModifier, points, geometry, colors.route, initialCenter,
+                                    config.mapTheme, config.mapTheme.preset.googleStyles(), selectPoint,
+                                )
+                            } else {
+                                NavigationMap(
+                                    styleUrl = config.styleUrl,
+                                    modifier = mapModifier,
+                                    points = points,
+                                    route = geometry,
+                                    onPointSelected = selectPoint,
+                                    initialCenter = initialCenter,
+                                    routeColor = colors.route,
+                                    theme = config.mapTheme,
+                                    styles = config.mapTheme.preset.libreStyles(),
+                                )
+                            }
                         }
                     }
-                    config.provider == NavigationProvider.GOOGLE -> GoogleRouteMap(
-                        modifier, points, geometry, colors.route, demoPoints.origin, config.mapTheme, config.mapTheme.preset.googleStyles(), selectPoint,
-                    )
-                    else -> NavigationMap(
-                        styleUrl = config.styleUrl,
-                        modifier = modifier,
-                        points = points,
-                        route = geometry,
-                        onPointSelected = selectPoint,
-                        initialCenter = demoPoints.origin,
-                        routeColor = colors.route,
-                        theme = config.mapTheme,
-                        styles = config.mapTheme.preset.libreStyles(),
-                    )
+                    if (plannerLocation.loading && !inPreview && !missingGoogleKey) {
+                        Surface(
+                            modifier = Modifier.align(Alignment.TopCenter).padding(8.dp),
+                            shape = MaterialTheme.shapes.small,
+                        ) {
+                            Text(stringResource(R.string.locating_map_center), modifier = Modifier.padding(8.dp))
+                        }
+                    }
                 }
             }
             val controls: @Composable (Modifier) -> Unit = { modifier ->
@@ -192,6 +215,7 @@ private fun RoutePlannerPreview() {
             config = NavigationLaunchConfig(),
             points = listOf(demoPoints.origin, demoPoints.destination),
             route = null,
+            plannerLocation = PlannerLocation(center = demoPoints.origin, loading = false),
             buildingRoute = false,
             routeError = null,
             permissionDenied = false,

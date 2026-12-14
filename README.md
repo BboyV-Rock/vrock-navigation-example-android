@@ -29,7 +29,7 @@ For the first run, try the same route with the SDK's ready-made navigation scree
 3. Tap **Buffalo demo** to load the start and destination, then tap **Tap to drive**.
 4. When the navigation map opens, tap forward along the route to update your simulated position. Tap **End trip** to return to the planner.
 
-This flow works without a Google API key, GPS permission, or a VRock activation key.
+You can decline the planner location prompt and still try this flow without a Google API key or a VRock activation key.
 
 ## Choose a trip screen
 
@@ -46,7 +46,7 @@ For Compose and XML, the host can update colors and visibility during a trip. Fo
 
 Open **Navigation colors** to edit the palette with a visual color picker and save it across app launches. All four modes use that palette.
 
-Select **OSRM** (with MapLibre) or **Google** (Google Routes and Google Maps). The planner opens in Buffalo, New York. Tap the map to add points. The first point is the start, the last is the destination, and any points between them become waypoints in order. **Undo** removes the last point, **Clear** removes them all, and **Buffalo demo** loads the original sample points.
+Select **OSRM** (with MapLibre) or **Google** (Google Routes and Google Maps). On first launch, allow location access to center the planner once at city scale. It uses the newest system location up to two minutes old if one is available. Otherwise, it requests a fix immediately and uses the first fresh result while the planner is visible. On an emulator, use **Extended controls → Location → Set location** to send the first fix. The camera stays under your control after the initial zoom. Tap the map to add points. The first point is the start, the last is the destination, and any points between them become waypoints in order. **Undo** removes the last point, **Clear** removes them all, and **Buffalo demo** loads the original sample points.
 
 Use **Build route** to preview the route. Select **GPS** to follow the device position. Allow precise location, turn on GPS and choose a start near your current position. Select **Tap to drive** to simulate position by tapping along the route. Both modes work with all four trip screens. Routing and map tiles need internet access. The public OSRM endpoint is for evaluation, and the debug app runs without a VRock activation key.
 
@@ -176,7 +176,7 @@ NavigationMap(
     modifier = Modifier.fillMaxSize(),
     points = selectedPoints,
     route = previewRoute?.geometry.orEmpty(),
-    initialCenter = NavigationCoordinate(42.8864, -78.8784),
+    initialCenter = deviceLocation, // A nullable coordinate from the planner location request.
     onPointSelected = { point -> selectedPoints = selectedPoints + point },
 )
 ```
